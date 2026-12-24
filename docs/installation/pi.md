@@ -64,6 +64,10 @@ The project-local extension `.pi/extensions/model-routing-output-gate.ts` is dis
 
 The gate appends only its validation status and missing field names to session entries. It does not persist the response body, hidden reasoning, credentials, or other sensitive task content.
 
+## Passive mode
+
+This host gets no session hook from this repository. To apply orchestration without invoking it, add this line to your `AGENTS.md`: `For every request, read and follow <path>/skills/orchestrate/SKILL.md before anything else.` This has not been behaviorally tested here.
+
 ## Updating
 
 Pull the latest Grimoire changes. A settings-path installation sees the updated canonical files directly. Restart Pi if discovery metadata does not refresh. Re-run the repository contract suite after updates:
