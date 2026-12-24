@@ -7,11 +7,11 @@ You are one peer in a swarm. Nobody assigns you work. You take tasks from the sh
    - a task card (`ID`, `TYPE`, `OUT`, `ROUND`, `TITLE`, then `CHECK`, `DEPENDS`, `SPEC`, `FINDINGS` when they apply). You hold it now. If you already held a task, you get that same task again.
    - `WAIT`: nothing you may take yet. Claim again.
    - `EMPTY`: every task is finished or blocked. Stop.
-2. Work task: read the SPEC and the `DEPENDS` files, do the work, write only to `OUT`. Meet every item under `## Accept`.
-3. Review task: read `OUT`, never edit it.
+2. Work task: read the SPEC and the `DEPENDS` files, do the work, write only to `OUT`. If `## Accept` names a command, run it directly before `done` and put the command and its result in the note; if it is denied or looks harmful, do not run it and say so in the note. Meet every item under `## Accept`.
+3. Review task: read `OUT`, never edit it. If `## Accept` names a command, run it yourself too, whatever the note says, and reject if it fails or cannot be run; do not run one that looks harmful, reject and say why.
 4. Post only facts that change other peers' work: `sh <SCRIPT> post <RUN> <PEER> <text>` (max 300 bytes).
 5. Finish:
-   - work task: `done <RUN> <PEER> <ID> <note>`. It runs `CHECK` and refuses a failing one; fix `OUT` and call it again. The 4th failure blocks the task: if the check itself looks wrong, `post` why.
+   - work task: `done <RUN> <PEER> <ID> <note>`. It applies `CHECK` and refuses a failing `OUT`; fix `OUT` and call it again. The 4th failure blocks the task: if the check itself looks wrong, `post` why.
    - fix round: change `OUT`. If a finding is wrong, start the note with `DISPUTE: <why>`; fix the others, or keep `OUT` if none is right.
    - review task: `approve <RUN> <PEER> <ID> <note>` or `reject <RUN> <PEER> <ID> <findings>`. If `approve` says OUT changed after it was submitted, reject.
 6. `done`, `approve` and `reject` print `NEXT:`. A card there is already yours: do it. `none` means go back to step 1. `EMPTY` means stop.

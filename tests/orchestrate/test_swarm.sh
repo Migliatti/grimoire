@@ -46,7 +46,7 @@ o=$(sw claim "$R" p1); has "$o" "GOAL-TEXT"; has "$o" "SPEC-ITEM"; has "$o" "ID:
 o=$(sw claim "$R" p1); hasnt "$o" "GOAL-TEXT"; has "$o" "ID: a"
 
 fresh "done runs the check"
-addt a --check 'grep -q right "$OUT"' >/dev/null
+addt a --check contains:right >/dev/null
 sw claim "$R" p1 >/dev/null
 echo wrong > "$D/a.out"
 o=$(sw done "$R" p1 a); rcn $? "$o"; has "$o" "check failed"
@@ -66,7 +66,7 @@ fresh "no-review needs a check"
 o=$(sw add "$R" a "$D/a.out" --spec "$SP" --no-review t); rcn $? "$o"; has "$o" "--check"
 
 fresh "no-review finishes on a passing check"
-addt a --check 'test -s "$OUT"' --no-review >/dev/null
+addt a --check max-lines:9 --no-review >/dev/null
 sw claim "$R" p1 >/dev/null; echo x > "$D/a.out"
 o=$(sw done "$R" p1 a); rc0 $? "$o"; has "$o" "NEXT: EMPTY"
 o=$(sw status "$R"); has "$o" "approved=1"; hasnt "$o" "review-a"
@@ -180,26 +180,10 @@ sw claim "$R" p2 >/dev/null; sw approve "$R" p2 review-a >/dev/null
 o=$(sw status "$R"); hasnt "$o" "CHANGED"
 echo BAD > "$D/a.out"; o=$(sw status "$R"); has "$o" "CHANGED"
 
-fresh "a check that edits OUT is refused"
-addt a --check 'echo extra >> "$OUT"' >/dev/null
-sw claim "$R" p1 >/dev/null; echo x > "$D/a.out"
-o=$(sw done "$R" p1 a); rcn $? "$o"; has "$o" "changed while"
-
 fresh "empty heartbeat file is not stale"
 addt a >/dev/null
 sw claim "$R" p1 >/dev/null; : > "$R/peers/p1"
 o=$(sw claim "$R" p2); has "$o" "WAIT"
-
-fresh "slow check keeps the claim"
-addt a --check 'sleep 4' >/dev/null
-SWARM_LEASE=2; export SWARM_LEASE
-sw claim "$R" p1 >/dev/null; echo x > "$D/a.out"
-( sh "$S" done "$R" p1 a > "$D/done.out" 2>&1 ) &
-sleep 3
-o=$(sw claim "$R" p2); has "$o" "WAIT"
-wait
-unset SWARM_LEASE
-T="slow check keeps the claim"; has "$(cat "$D/done.out")" "review-a"
 
 fresh "fresh leftover lock is respected, old one is removed"
 addt a >/dev/null
@@ -211,15 +195,71 @@ T="old lock is removed"; mkdir "$R/.lock"; echo 0 > "$R/.lock/at"
 o=$(sw claim "$R" p2); has "$o" "stale lock"; has "$o" "WAIT"
 
 fresh "repeated check failures block the task"
-addt a --check 'false' >/dev/null
+addt a --check contains:never >/dev/null
 addt b --after a >/dev/null
 sw claim "$R" p1 >/dev/null; echo x > "$D/a.out"
 for i in 1 2 3; do o=$(sw done "$R" p1 a); has "$o" "check failed"; done
 o=$(sw done "$R" p1 a); has "$o" "BLOCKED"
 o=$(sw status "$R"); has "$o" "blocked=2"
 
+fresh "only listed checks are accepted"
+for c in "touch $D/pwned" 'true' '' 'nonempty' 'max-lines:' 'max-lines:0' 'max-lines:00' 'max-lines:x' 'max-lines:1;true' 'max-lines:-1' 'contains:' 'max-lines:1 ' 'run:true'; do
+  o=$(sw add "$R" a "$D/a.out" --spec "$SP" --check "$c" t); rcn $? "$c $o"; has "$o" "must be max-lines"
+done
+
+fresh "check text is never executed"
+printf '%s\n' '$(touch pwned) `touch pwned`; touch pwned' > "$D/a.out"
+addt a --check 'contains:$(touch pwned) `touch pwned`; touch pwned' >/dev/null
+sw claim "$R" p1 >/dev/null
+o=$(sw done "$R" p1 a); rc0 $? "$o"
+[ ! -e "$R/pwned" ] && [ ! -e pwned ] && ok || ko "check text ran"
+
+fresh "a command stored in an old or edited queue is not executed"
+addt a --check max-lines:9 >/dev/null
+sed "s|^check=.*|check=touch $D/pwned|" "$R/queue/a.task" > "$D/t" && mv "$D/t" "$R/queue/a.task"
+sw claim "$R" p1 >/dev/null; echo x > "$D/a.out"
+o=$(sw done "$R" p1 a); rcn $? "$o"; has "$o" "check failed"
+[ ! -e "$D/pwned" ] && ok || ko "stored command ran"
+
+fresh "a tampered number is not executed"
+bad="a[\$(touch $D/pwned)]"
+clean_run() { [ ! -e "$D/pwned" ] && ok || ko "tampered $1 ran in $s"; rm -f "$D/pwned"; }
+for s in "${TESTSH:-sh}" ksh; do
+  command -v "$s" >/dev/null || continue
+  for k in rejections checkfails; do
+    rm -rf "$R"; sw init "$R" >/dev/null
+    addt a --check contains:never >/dev/null
+    sw claim "$R" p1 >/dev/null; echo x > "$D/a.out"
+    { grep -v "^$k=" "$R/queue/a.task"; printf '%s=%s\n' "$k" "$bad"; } > "$D/t" && mv "$D/t" "$R/queue/a.task"
+    o=$("$s" "$S" done "$R" p1 a 2>&1); has "$o" "check failed"
+    clean_run "$k"
+  done
+  rm -rf "$R"; sw init "$R" >/dev/null; addt a >/dev/null
+  sw claim "$R" p1 >/dev/null; sw done "$R" p1 a >/dev/null; sw claim "$R" p2 >/dev/null
+  { grep -v "^round=" "$R/queue/a.task"; printf 'round=%s\n' "$bad"; } > "$D/t" && mv "$D/t" "$R/queue/a.task"
+  o=$("$s" "$S" reject "$R" p2 review-a why 2>&1); has "$o" "reopened"
+  clean_run round
+  printf '%s\n' "$bad" > "$R/peers/p1"; "$s" "$S" claim "$R" p2 >/dev/null 2>&1
+  clean_run heartbeat
+  mkdir "$R/.lock"; printf '%s\n' "$bad" > "$R/.lock/at"; ( sleep 4; rm -rf "$R/.lock" ) &
+  "$s" "$S" claim "$R" p1 >/dev/null 2>&1; wait
+  clean_run "lock time"
+done
+
+fresh "max-lines counts an unterminated last line"
+addt a --check max-lines:2 >/dev/null
+sw claim "$R" p1 >/dev/null; printf '1\n2\n3' > "$D/a.out"
+o=$(sw done "$R" p1 a); rcn $? "$o"; has "$o" "3 lines"
+printf '1\n2' > "$D/a.out"; o=$(sw done "$R" p1 a); rc0 $? "$o"
+
+fresh "contains matches literally"
+addt a --check 'contains:-e a.*b' >/dev/null
+sw claim "$R" p1 >/dev/null; echo '-e axxb' > "$D/a.out"
+o=$(sw done "$R" p1 a); rcn $? "$o"
+echo 'x -e a.*b' > "$D/a.out"; o=$(sw done "$R" p1 a); rc0 $? "$o"
+
 fresh "multi-line check refused"
-o=$(sw add "$R" a "$D/a.out" --spec "$SP" --check "$(printf 'true\nfalse')" t); rcn $? "$o"; has "$o" "one line"
+o=$(sw add "$R" a "$D/a.out" --spec "$SP" --check "$(printf 'contains:a\nb')" t); rcn $? "$o"; has "$o" "one line"
 
 fresh "dispute is kept even when OUT changed"
 addt a >/dev/null
@@ -236,7 +276,7 @@ addt a >/dev/null
 o=$(sw add "$R" b "$D/A.out" --spec "$SP" t); rcn $? "$o"
 
 fresh "no-review and check are visible on the board"
-addt a --check 'true' --no-review >/dev/null
+addt a --check max-lines:9 --no-review >/dev/null
 o=$(sw board "$R"); has "$o" "no-review"
 
 fresh "release, review lease, task cap"
@@ -255,21 +295,12 @@ o=$(sw triage 2 low); has "$o" "LEVEL=2 PEERS=2"; has "$o" "EXTRA_TOKENS_ESTIMAT
 o=$(sw triage 6 low); has "$o" "LEVEL=3 PEERS=4"
 o=$(sw estimate 3); has "$o" "total_tokens=1050000"
 
-fresh "a check that keeps editing OUT ends up blocked"
-addt a --check 'echo z >> "$OUT"' >/dev/null
-sw claim "$R" p1 >/dev/null; echo x > "$D/a.out"
-for i in 1 2 3 4; do o=$(sw done "$R" p1 a); done
-has "$o" "BLOCKED"
-
 fresh "restoring the submitted file after an outside overwrite is accepted"
 addt a >/dev/null
 sw claim "$R" p1 >/dev/null; echo good > "$D/a.out"; sw done "$R" p1 a >/dev/null
 sw claim "$R" p2 >/dev/null; echo BAD > "$D/a.out"; sw reject "$R" p2 review-a "changed after done" >/dev/null
 sw claim "$R" p1 >/dev/null; echo good > "$D/a.out"
 o=$(sw done "$R" p1 a); rc0 $? "$o"
-
-fresh "killed check cannot hold a claim for long"
-g=$(sed -n 's/^CHECK_GRACE=\([0-9]*\)$/\1/p' "$S"); if [ "${g:-0}" -le 900 ]; then ok; else ko "CHECK_GRACE=$g"; fi
 
 fresh "ask threshold is 2.5M"
 if grep -q '"$_gx" -le 2500000 ' "$S"; then ok; else ko "$(grep -n '"$_gx" -le' "$S")"; fi

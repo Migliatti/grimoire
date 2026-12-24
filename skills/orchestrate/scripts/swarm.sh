@@ -3,7 +3,7 @@
 #
 # Usage: sh swarm.sh <command> <run_dir> [args]
 #   init    <run>                              create the run layout (safe to repeat)
-#   add     <run> <id> <out_path> --spec <file> [--check <cmd>] [--after <id,id>] [--no-review] <title...>
+#   add     <run> <id> <out_path> --spec <file> [--check <check>] [--after <id,id>] [--no-review] <title...>
 #   claim   <run> <peer>                       print your task (or your unfinished one), WAIT or EMPTY
 #   done    <run> <peer> <id> [note...]        run the check, finish your work task, print NEXT
 #   approve <run> <peer> <review-id> [note...] approve a review you claimed, print NEXT
@@ -15,7 +15,8 @@
 #   release <run> <id>                         parent only: free the claim or reservation of a dead peer
 #
 # --spec is required: a file with "## Objective" and "## Accept" followed by "- " items.
-# --check is a shell command run by done (cwd = run dir, $OUT = out path); non-zero refuses done.
+# --check is max-lines:<n> (n > 0) or contains:<text>. done refuses an OUT that fails it.
+# The text is only compared, never executed: this script must not run anything stored in the run dir.
 # --no-review (needs --check) approves the task as soon as the check passes.
 # --after keeps a task closed until those tasks are approved; a blocked one blocks it too.
 # A peer silent for LEASE_SECS loses its claims and reservations to whoever claims next.
@@ -37,7 +38,6 @@ WAIT_SECS=${SWARM_WAIT:-240}
 POLL_SECS=${SWARM_POLL:-5}
 LEASE_SECS=${SWARM_LEASE:-900}
 LOCK_STALE=30
-CHECK_GRACE=900
 MAX_CHECK_FAILS=4
 RUN=""
 LOCKED=0
@@ -67,7 +67,7 @@ lock() {
     if [ $((_tries % 10)) -eq 0 ] && mkdir "$RUN/.lock.steal" 2>/dev/null; then
       _at=$(cat "$RUN/.lock/at" 2>/dev/null)
       _age=0
-      [ -z "$_at" ] || _age=$(($(date +%s) - _at))
+      [ -z "$_at" ] || _age=$(($(date +%s) - $(int "$_at")))
       if [ "$_age" -gt "$LOCK_STALE" ] || { [ -z "$_at" ] && [ "$_tries" -ge 150 ]; }; then
         rm -rf "$RUN/.lock"
         printf 'swarm: removed a stale lock\n' >&2
@@ -102,6 +102,41 @@ clean() {
 getf() {
   [ -f "$1" ] || return 0
   K="$2" awk 'index($0, ENVIRON["K"] "=") == 1 { print substr($0, length(ENVIRON["K"]) + 2); exit }' "$1"
+}
+
+# int <text>: the text if it is a plain number, else 0. Shell arithmetic can execute
+# other text, so every number read from a file goes through here.
+int() {
+  case "$1" in
+    ""|*[!0-9]*|??????????????*) echo 0 ;;
+    *) printf '%s\n' "$1" | sed 's/^0*\(.\)/\1/' ;;
+  esac
+}
+
+# valid_check <check>: 0 if it is on the closed list
+valid_check() {
+  case "$1" in
+    contains:?*) return 0 ;;
+    max-lines:*)
+      case "${1#max-lines:}" in
+        *[!0-9]*|??????????*) return 1 ;;
+        *[1-9]*) return 0 ;;
+        *) return 1 ;;
+      esac ;;
+    *) return 1 ;;
+  esac
+}
+
+# run_check <check> <file>: 0 if the file passes, else says why
+run_check() {
+  valid_check "$1" || { printf 'unknown check'; return 1; }
+  case "$1" in
+    max-lines:*)
+      _rlines=$(awk 'END { print NR }' < "$2")
+      [ "$_rlines" -le "${1#max-lines:}" ] || { printf 'OUT has %s lines' "$_rlines"; return 1; } ;;
+    contains:*)
+      LC_ALL=C grep -qF -e "${1#contains:}" < "$2" || { printf 'OUT does not contain the text'; return 1; } ;;
+  esac
 }
 
 # setf <file> <key> <value>: replace or add key=value (atomic rename)
@@ -147,8 +182,8 @@ need_run() {
 # seen <peer>: heartbeat
 seen() {
   mkdir -p "$RUN/peers"
-  # ${2} seconds of grace; write then rename, so a reader never sees an empty file
-  echo $(($(date +%s) + ${2:-0})) > "$RUN/peers/.$1.$$" && mv "$RUN/peers/.$1.$$" "$RUN/peers/$1"
+  # write then rename, so a reader never sees an empty file
+  date +%s > "$RUN/peers/.$1.$$" && mv "$RUN/peers/.$1.$$" "$RUN/peers/$1"
 }
 
 # is_stale <peer>: 0 if the peer has been silent longer than the lease
@@ -156,7 +191,7 @@ is_stale() {
   [ -f "$RUN/peers/$1" ] || return 0
   _last=$(cat "$RUN/peers/$1" 2>/dev/null)
   [ -n "$_last" ] || return 1
-  [ $(($(date +%s) - _last)) -gt "$LEASE_SECS" ]
+  [ $(($(date +%s) - $(int "$_last"))) -gt "$LEASE_SECS" ]
 }
 
 # expire: drop claims and reservations of silent peers (lock held)
@@ -394,8 +429,9 @@ cmd_add() {
   while [ $# -gt 0 ]; do
     case "$1" in
       --spec) [ $# -ge 2 ] || die "--spec needs a file"; _aspec=$2; shift 2 ;;
-      --check) [ $# -ge 2 ] || die "--check needs a command"
-        [ "$(printf '%s' "$2" | tr -d '\r\n')" = "$2" ] || die "--check must be one line (use a script file for more)"
+      --check) [ $# -ge 2 ] || die "--check needs max-lines:<n> or contains:<text>"
+        [ "$(printf '%s' "$2" | tr -d '\r\n')" = "$2" ] || die "--check must be one line"
+        valid_check "$2" || die "--check must be max-lines:<n> (n > 0) or contains:<text>, not '$2'"
         _acheck=$2; shift 2 ;;
       --after) [ $# -ge 2 ] || die "--after needs ids"; _aafter=$2; shift 2 ;;
       --no-review) _anorev=1; shift ;;
@@ -499,13 +535,12 @@ cmd_claim() {
   done
 }
 
-# check_failed <id> <peer> <cmd> <output>: count it; block the task after MAX_CHECK_FAILS
+# check_failed <id> <peer> <check> <output>: count it; block the task after MAX_CHECK_FAILS
 check_failed() {
   lock
   owner_is "$1" "$2" || die "$2 does not hold the claim on $1"
   _ff="$RUN/queue/$1.task"
-  _fn=$(getf "$_ff" checkfails)
-  _fn=$((${_fn:-0} + 1))
+  _fn=$(($(int "$(getf "$_ff" checkfails)") + 1))
   setf "$_ff" checkfails "$_fn"
   if [ "$_fn" -lt "$MAX_CHECK_FAILS" ]; then
     log "$2" "check failed on $1 ($_fn of $MAX_CHECK_FAILS)"
@@ -513,7 +548,7 @@ check_failed() {
   fi
   setf "$_ff" state blocked
   rm -rf "$RUN/claims/$1"
-  log "$2" "check failed on $1 $_fn times: BLOCKED (command: $3)"
+  log "$2" "check failed on $1 $_fn times: BLOCKED (check: $3)"
   printf 'check failed %s times: %s is BLOCKED; the parent will look at the check\n' "$_fn" "$1"
   next_task "$2"
   unlock
@@ -540,24 +575,13 @@ cmd_done() {
   _dsum=$(sum_of "$_dout")
   _ddispute=""
   case "$_dnote" in DISPUTE:*) _ddispute=$_dnote ;; esac
-  if [ -z "$_ddispute" ] && [ "$(getf "$_df" rejections)" -gt 0 ] && [ "$_dsum" = "$(getf "$_df" sum)" ]; then
+  if [ -z "$_ddispute" ] && [ "$(int "$(getf "$_df" rejections)")" -gt 0 ] && [ "$_dsum" = "$(getf "$_df" sum)" ]; then
     die "OUT is unchanged since the rejection: fix it, or use a note starting with DISPUTE: <why the finding is wrong>"
   fi
-  # the check runs outside the lock because it may be slow; the grace keeps the claim meanwhile
   _dchk=$(getf "$_df" check)
-  if [ -n "$_dchk" ]; then
-    seen "$_dpeer" "$CHECK_GRACE"
-    if _dlog=$(cd "$RUN" && OUT="$_dout" sh -c "$_dchk" 2>&1); then
-      seen "$_dpeer"
-    else
-      seen "$_dpeer"
-      check_failed "$_did" "$_dpeer" "$_dchk" "$_dlog"
-      return 0
-    fi
-    if [ "$(sum_of "$_dout")" != "$_dsum" ]; then
-      check_failed "$_did" "$_dpeer" "$_dchk" "OUT changed while the check ran"
-      return 0
-    fi
+  if [ -n "$_dchk" ] && ! _dlog=$(run_check "$_dchk" "$_dout"); then
+    check_failed "$_did" "$_dpeer" "$_dchk" "$_dlog"
+    return 0
   fi
   lock
   owner_is "$_did" "$_dpeer" || die "$_dpeer does not hold the claim on $_did"
@@ -642,9 +666,8 @@ cmd_reject() {
   lock
   review_target
   seen "$_peer"
-  _round=$(getf "$_wf" round)
-  _rej=$(getf "$_wf" rejections)
-  _rej=$((${_rej:-0} + 1))
+  _round=$(int "$(getf "$_wf" round)")
+  _rej=$(($(int "$(getf "$_wf" rejections)") + 1))
   setf "$_rf" state closed
   rm -rf "$RUN/claims/$_rid"
   setf "$_wf" rejections "$_rej"

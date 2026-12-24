@@ -21,7 +21,7 @@ Only seed the queue, open peers, wait, run the final gate, do external actions a
 
 `sh <script> init <run>`, then `add <run> <id> <out_path> --spec <file> [options] <title>` for work tasks with distinct absolute out paths. The spec has `## Objective`, `## Inputs`, `## Accept` (one checkable item per line) and `## Out of scope`. Or add one planning task that the peers split. At most 12 tasks. Give peers file paths and only the inputs they need, never pasted content.
 
-- `--check '<cmd>'` whenever a command can prove part of the result; `$OUT` is the result file.
+- `--check` when one of the built-in checks proves part of the result: `max-lines:<n>` or `contains:<text>` (literal, one line). `done` always refuses a missing or empty file. It never runs commands. When the proof needs a real command, such as a test suite, name the command in the spec's `## Accept`; the author and the reviewer each run it directly, under the host's normal permissions.
 - `--no-review` only for mechanical tasks whose check fully proves them. Anything that needs judgement keeps peer review. The final critic always runs.
 - `--after <id,id>` only when the request really needs order.
 
