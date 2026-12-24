@@ -234,11 +234,13 @@ for s in "${TESTSH:-sh}" ksh; do
     o=$("$s" "$S" done "$R" p1 a 2>&1); has "$o" "check failed"
     clean_run "$k"
   done
-  rm -rf "$R"; sw init "$R" >/dev/null; addt a >/dev/null
-  sw claim "$R" p1 >/dev/null; sw done "$R" p1 a >/dev/null; sw claim "$R" p2 >/dev/null
-  { grep -v "^round=" "$R/queue/a.task"; printf 'round=%s\n' "$bad"; } > "$D/t" && mv "$D/t" "$R/queue/a.task"
-  o=$("$s" "$S" reject "$R" p2 review-a why 2>&1); has "$o" "reopened"
-  clean_run round
+  for k in round rejections; do
+    rm -rf "$R"; sw init "$R" >/dev/null; addt a >/dev/null
+    sw claim "$R" p1 >/dev/null; sw done "$R" p1 a >/dev/null; sw claim "$R" p2 >/dev/null
+    { grep -v "^$k=" "$R/queue/a.task"; printf '%s=%s\n' "$k" "$bad"; } > "$D/t" && mv "$D/t" "$R/queue/a.task"
+    o=$("$s" "$S" reject "$R" p2 review-a why 2>&1); has "$o" "reopened"
+    clean_run "$k on reject"
+  done
   printf '%s\n' "$bad" > "$R/peers/p1"; "$s" "$S" claim "$R" p2 >/dev/null 2>&1
   clean_run heartbeat
   mkdir "$R/.lock"; printf '%s\n' "$bad" > "$R/.lock/at"; ( sleep 4; rm -rf "$R/.lock" ) &
