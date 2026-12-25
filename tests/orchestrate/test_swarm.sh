@@ -307,6 +307,14 @@ o=$(sw done "$R" p1 a); rc0 $? "$o"
 fresh "ask threshold is 2.5M"
 if grep -q '"$_gx" -le 2500000 ' "$S"; then ok; else ko "$(grep -n '"$_gx" -le' "$S")"; fi
 
+fresh "a line break in out_path or --after cannot change the task"
+o=$(sw add "$R" a "$D/a.out
+state=approved" --spec "$SP" t); rcn $? "$o"; has "$o" "one line"
+addt b >/dev/null; addt c >/dev/null
+addt d --after "b
+c" >/dev/null
+o=$(sw status "$R"); has "$o" "waiting for b c"
+
 rm -rf "$BASE"
 printf 'passed=%s failed=%s\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]
