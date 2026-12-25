@@ -22,9 +22,12 @@ BASE = {
 
 class UnitEconomicsTests(unittest.TestCase):
     def run_script(self, spec: dict) -> tuple[int, dict, str]:
+        return self.run_text(json.dumps(spec))
+
+    def run_text(self, text: str) -> tuple[int, dict, str]:
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "numbers.json"
-            path.write_text(json.dumps(spec), encoding="utf-8")
+            path.write_text(text, encoding="utf-8")
             done = subprocess.run(
                 [sys.executable, str(SCRIPT), str(path)], capture_output=True, text=True
             )
@@ -89,11 +92,23 @@ class UnitEconomicsTests(unittest.TestCase):
             {"variable_per_unit": {"materials": -3}},
             {"capital_available": "6000"},
             {"monthly_hours": 0},
+            {"price": 10**400},
         ):
             with self.subTest(change=change):
                 code, _, error = self.run_script({**BASE, **change})
                 self.assertEqual(code, 2)
                 self.assertTrue(error.startswith("error:"), error)
+
+    def test_unknown_field_is_named_not_ignored(self) -> None:
+        code, _, error = self.run_script({**BASE, "capital_availabe": 1})
+        self.assertEqual(code, 2)
+        self.assertIn("capital_availabe", error)
+
+    def test_repeated_label_is_named_not_dropped(self) -> None:
+        text = json.dumps(BASE).replace('"delivery"', '"materials"')
+        code, _, error = self.run_text(text)
+        self.assertEqual(code, 2)
+        self.assertIn("materials", error)
 
 
 if __name__ == "__main__":
