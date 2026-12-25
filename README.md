@@ -137,10 +137,6 @@ These three are adapted from Superpowers; see the [third-party notices](THIRD-PA
 
 - [`gamification-psychology`](skills/gamification-psychology/SKILL.md) — designs points, badges, leaderboards, streaks, and progress systems that move the behavior the product exists to cause rather than the metric that counts it, and ships a kill criterion with every mechanic. Its [evidence base](skills/gamification-psychology/evidence-base.md) separates what the gamification literature actually measured from the statistics that circulate without a source.
 
-### Video production
-
-- [`video-brief`](skills/video-brief/SKILL.md) — turns channel or promotional requests into an evidence-aware briefing, clean narration, production direction, and a reviewable storyboard proposal for the local video runtime.
-
 ### Business planning
 
 - [`business-research`](skills/business-research/SKILL.md) — gathers attributable evidence, confidence, conflicts, and material gaps.
@@ -151,10 +147,6 @@ These three are adapted from Superpowers; see the [third-party notices](THIRD-PA
 - [`operations-planning`](skills/operations-planning/SKILL.md) — plans operational capacity, process, and delivery constraints.
 
 The orchestration entrypoint and final synthesis skill are documented through the chain manifest rather than presented as independent workflows.
-
-## Local video runtime
-
-[`video-brief`](skills/video-brief/SKILL.md) creates the proposal; [`video-runtime`](video-runtime/README.md) imports that versioned briefing, records human review, aligns storyboard scenes to imported audio, and renders a technically validated H.264/AAC MP4 locally. The workflow preserves the historical prototype and makes no paid provider calls. See the runtime guide for proposal import, human review, licensing, and validation limits.
 
 ## Repository structure
 

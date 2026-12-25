@@ -53,8 +53,6 @@ Departments run in the fixed order Product, Marketing, Sales, Finance, and Opera
 
 The entrypoint derives a stable planning root appropriate to the current environment. It stores a compact `state.md`, a shared evidence index, and only the decision-material evidence files needed by relevant departments. On resumption it loads the state first and then selectively loads evidence referenced by the active decision, rather than reconstructing the plan from chat history or loading every evidence file.
 
-See the [design](../docs/designs/business-direction-research.md) for the state model, research protocol, invalidation rules, and persistence locations.
-
 ## Standalone use
 
 `business-research` and the five departmental skills document standalone behavior for focused work outside this chain. Standalone use does not imply chain state was created or updated. `strategy-synthesis` is reserved for the orchestrated flow because it requires every relevant department to be drafted and current.
