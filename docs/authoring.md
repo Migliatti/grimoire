@@ -81,10 +81,11 @@ Do not mark a behavioral scenario as passing from inspection of `SKILL.md` alone
 
 Repository tests complement behavioral evaluation. They verify structural contracts such as valid chain references, unique manifest membership, a resolvable entrypoint, required catalog targets, and vendor-neutral canonical skills.
 
-Run them after authoring changes:
+Run them, together with the script tests, after authoring changes:
 
 ```shell
-python -m unittest tests.test_repository -v
+python3 -m unittest discover -s tests
+sh tests/orchestrate/test_swarm.sh
 ```
 
 When adding a new structural rule, write and observe a failing integrity test before changing the repository. Keep the parser and assertions minimal; prose for human readers does not need tests unless it represents a machine-consumed contract.
