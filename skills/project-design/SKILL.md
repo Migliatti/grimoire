@@ -19,7 +19,7 @@ Do **not** use it for:
 - architecture, estimates, technical task planning, or implementation: route to the relevant technical-planning workflow;
 - drafting or creating repository work items: use `github-issues` only after decisions are defined.
 
-If the request only needs the smallest testable release boundary and exclusions, route to `product-scope`. If it needs the product behavior users will experience before code, use this skill. `elaborate-spec` is for conversationally clarifying a rough feature before planning; use this skill when the required durable output is a product-design document with journeys, screens, and states. Do not silently combine these workflows; state the boundary and ask a focused routing question when it is genuinely unclear.
+If the request only needs the smallest testable release boundary and exclusions, route to `product-scope`. If it needs the product behavior users will experience before code, use this skill. `clarify-idea` is for conversationally clarifying a rough request before planning; use this skill when the required durable output is a product-design document with journeys, screens, and states. Do not silently combine these workflows; state the boundary and ask a focused routing question when it is genuinely unclear.
 
 ## Phase 1: establish decision-ready inputs
 

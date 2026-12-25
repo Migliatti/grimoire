@@ -24,7 +24,7 @@ Those are Claude Code host rules. They are not canonical paths in this repositor
 ## Clone and copy this catalog
 
 1. Clone or download `grimoire` to a location you control.
-2. Read [`chains/business-direction.md`](../../chains/business-direction.md) to see the exact eight skill directories required by the complete chain.
+2. Read [`chains/business-direction.md`](../../chains/business-direction.md) to see the exact nine skill directories required by the complete chain.
 3. Choose the personal or project Claude Code scope from the table above.
 4. Copy each selected canonical directory from `skills/<skill-name>/` into the corresponding `<skill-name>/` directory at that scope. Preserve `SKILL.md` and any sibling resources, scripts, or assets.
 5. In Claude Code, verify discovery through the skill list or invoke the personal/project chain entrypoint as `/business-direction`.
@@ -35,7 +35,7 @@ For a project-scoped installation, the resulting layout for one skill is:
 <your-project>/.claude/skills/business-direction/SKILL.md
 ```
 
-For the complete chain, repeat the copy for all eight names in the manifest. Copying only a standalone-capable skill is sufficient only for that skill's documented standalone flow.
+For the complete chain, repeat the copy for all nine names in the manifest. Copying only a standalone-capable skill is sufficient only for that skill's documented standalone flow.
 
 The plugin row describes a plugin's package layout, not another direct local-copy scope. To install every skill at once instead of copying directories, use the plugin route below.
 

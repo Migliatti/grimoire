@@ -53,8 +53,9 @@ Then offer to do the AI's part right away. Show the full list only when asked.
 
 1. Compare it with "Done when". If a piece is missing, say which one; do not mark it done to be nice. If a saved task is marked done but is not, correct its status and say so.
 2. Write the result in one line, in the founder's words, and free the tasks that waited for it.
-3. If the result contradicts the plan, say so clearly, mark that department `stale` in `state.md`, and offer to review it with `business-direction`. Bad news is useful: do not soften it into good news.
-4. Name the next step.
+3. If the result contradicts the plan, say so clearly, mark that department, and the synthesis when one exists, `stale` in `state.md`, and offer to review it with `business-direction`. Bad news is useful: do not soften it into good news.
+4. If the result is a customer conversation, a test or a sale, use `customer-validation` to record it and judge how strong the proof is.
+5. Name the next step.
 
 When a task has been stuck for two visits, do not just repeat it: ask what is in the way, then make it smaller, change it or drop it. Be as firm as `founder.md` says.
 

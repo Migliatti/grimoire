@@ -4,6 +4,7 @@ description: Evidence-backed, department-by-department business planning.
 entrypoint: business-direction
 skills:
   - business-direction
+  - customer-validation
   - business-research
   - product-scope
   - market-positioning
@@ -28,6 +29,7 @@ Start with [`business-direction`](../skills/business-direction/SKILL.md). The en
 ## Included skills
 
 - [`business-direction`](../skills/business-direction/SKILL.md) orchestrates the chain and persistent state.
+- [`customer-validation`](../skills/customer-validation/SKILL.md) checks the customer, the riskiest belief and the proof before the plan grows.
 - [`business-research`](../skills/business-research/SKILL.md) acquires attributable evidence and records material gaps.
 - [`product-scope`](../skills/product-scope/SKILL.md) handles Product decisions.
 - [`market-positioning`](../skills/market-positioning/SKILL.md) handles Marketing decisions.
@@ -45,10 +47,11 @@ Two optional skills serve founders and share the planning root: [`founder-setup`
 ```text
 direction
 → environment preparation
+→ first check, customer and numbers: go, test first or stop
 → baseline research
 → relevant department selection
 → one department at a time: questions → targeted research when material → draft
-→ final cross-department synthesis
+→ final cross-department synthesis with a verdict
 ```
 
 Departments run in the fixed order Product, Marketing, Sales, Finance, and Operations, with irrelevant departments skipped. Synthesis runs only after every relevant department is current and drafted.
@@ -59,11 +62,11 @@ The entrypoint derives a stable planning root appropriate to the current environ
 
 ## Standalone use
 
-`business-research` and the five departmental skills document standalone behavior for focused work outside this chain. Standalone use does not imply chain state was created or updated. `strategy-synthesis` is reserved for the orchestrated flow because it requires every relevant department to be drafted and current.
+`customer-validation`, `business-research` and the five departmental skills document standalone behavior for focused work outside this chain. Standalone use does not imply chain state was created or updated. `strategy-synthesis` is reserved for the orchestrated flow because it requires every relevant department to be drafted and current.
 
 ## Installation
 
-Install all eight skill directories listed in the manifest when you want the complete chain, then invoke the `business-direction` entrypoint through the host's documented interface:
+Install all nine skill directories listed in the manifest when you want the complete chain, then invoke the `business-direction` entrypoint through the host's documented interface:
 
 - [Install for Claude Code](../docs/installation/claude-code.md)
 - [Install for Codex](../docs/installation/codex.md)

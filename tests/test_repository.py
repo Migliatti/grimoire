@@ -255,6 +255,13 @@ class SkillContractTests(unittest.TestCase):
         self.assertIn("source must support", text)
 
 
+    def test_synthesis_and_validation_share_the_verdicts(self) -> None:
+        for name in ("strategy-synthesis", "customer-validation", "business-direction"):
+            text = self.read_skill(name)
+            for verdict in ("go", "test first", "stop"):
+                with self.subTest(skill=name, verdict=verdict):
+                    self.assertRegex(text, r"(\*\*|`)%s(\*\*|`)" % verdict)
+
     def test_orchestrator_constrains_status_values(self) -> None:
         text = self.read_skill("business-direction")
         self.assertIn("holds exactly one of the listed values and nothing else", text)
@@ -630,7 +637,7 @@ class PackagingManifestTests(unittest.TestCase):
             manifest = self.load(relative)
             for keyword in ("orchestration", "delegation"):
                 self.assertIn(keyword, manifest["keywords"], relative)
-            self.assertEqual(manifest["version"], "0.6.0")
+            self.assertEqual(manifest["version"], "0.7.0")
 
 
 if __name__ == "__main__":
