@@ -190,10 +190,11 @@ These guides document discovery, not a claim that every skill behavior has been 
 
 Read [Authoring skills and chains](docs/authoring.md) before changing canonical instructions or adding a chain. Contributions should keep instructions in English, responses in the user's language, capabilities tool-neutral, chain membership in manifests, and behavior covered by RED/GREEN evaluation where applicable.
 
-Run the repository contracts before opening a change:
+Run every test before opening a change:
 
 ```shell
-python -m unittest tests.test_repository -v
+python3 -m unittest discover -s tests
+sh tests/orchestrate/test_swarm.sh
 ```
 
 ## License

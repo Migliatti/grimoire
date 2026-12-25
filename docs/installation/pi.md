@@ -70,10 +70,11 @@ This host gets no session hook from this repository. To apply orchestration with
 
 ## Updating
 
-Pull the latest Grimoire changes. A settings-path installation sees the updated canonical files directly. Restart Pi if discovery metadata does not refresh. Re-run the repository contract suite after updates:
+Pull the latest Grimoire changes. A settings-path installation sees the updated canonical files directly. Restart Pi if discovery metadata does not refresh. Re-run the tests after updates:
 
 ```shell
-python -m unittest tests.test_repository -v
+python3 -m unittest discover -s tests
+sh tests/orchestrate/test_swarm.sh
 ```
 
 ## Source and verification boundary
