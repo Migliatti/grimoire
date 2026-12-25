@@ -137,6 +137,11 @@ These three are adapted from Superpowers; see the [third-party notices](THIRD-PA
 
 - [`gamification-psychology`](skills/gamification-psychology/SKILL.md) — designs points, badges, leaderboards, streaks, and progress systems that move the behavior the product exists to cause rather than the metric that counts it, and ships a kill criterion with every mechanic. Its [evidence base](skills/gamification-psychology/evidence-base.md) separates what the gamification literature actually measured from the statistics that circulate without a source.
 
+### For founders
+
+- [`founder-setup`](skills/founder-setup/SKILL.md) — prepares the ground with someone starting a business: their situation, how they want to be helped, and what the AI may do alone.
+- [`founder-tasks`](skills/founder-tasks/SKILL.md) — keeps one short list of what the business still needs and always points to the next step.
+
 ### Business planning
 
 - [`business-research`](skills/business-research/SKILL.md) — gathers attributable evidence, confidence, conflicts, and material gaps.
