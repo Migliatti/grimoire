@@ -8,7 +8,7 @@
     {
       "name": "grimoire",
       "description": "A tool-agnostic catalog of reusable agent skills and composed workflows, with an orchestrator that routes requests and delegates reviewed work to a swarm of temporary peers, covering evidence-backed business planning, perceived-quality web design, and engagement mechanics that produce real behavior.",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "source": "./",
       "author": {
         "name": "Gabriel Migliatti"

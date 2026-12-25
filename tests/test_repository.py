@@ -637,7 +637,7 @@ class PackagingManifestTests(unittest.TestCase):
             manifest = self.load(relative)
             for keyword in ("orchestration", "delegation"):
                 self.assertIn(keyword, manifest["keywords"], relative)
-            self.assertEqual(manifest["version"], "0.6.0")
+            self.assertEqual(manifest["version"], "0.7.0")
 
 
 if __name__ == "__main__":
