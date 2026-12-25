@@ -59,8 +59,9 @@ export default function (pi: ExtensionAPI) {
   const state: GateState = { active: false, retries: 0, lastAssistantText: "" };
 
   pi.on("input", (event) => {
-    if (event.source !== "extension" && event.text.trimStart().startsWith(SKILL_COMMAND)) {
-      state.active = true;
+    // Every new prompt resets the gate: the previous run may have ended without an answer.
+    if (event.source !== "extension") {
+      state.active = event.text.trimStart().startsWith(SKILL_COMMAND);
       state.retries = 0;
       state.lastAssistantText = "";
     }
