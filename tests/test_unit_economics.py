@@ -60,6 +60,11 @@ class UnitEconomicsTests(unittest.TestCase):
         self.assertIn("plan_above_capacity", flags)
         self.assertIn("cash_needed_above_capital", flags)
 
+    def test_exact_tie_with_capital_is_not_flagged(self) -> None:
+        spec = {**BASE, "startup": {"a": 0.1, "b": 0.2}, "monthly_units": [40]}
+        _, result, _ = self.run_script({**spec, "capital_available": 0.3})
+        self.assertNotIn("cash_needed_above_capital", result["base"]["flags"])
+
     def test_hours_give_the_result_per_hour(self) -> None:
         _, result, _ = self.run_script({**BASE, "monthly_hours": 100})
         self.assertEqual(result["base"]["last_month_result_per_hour"], 10)

@@ -82,9 +82,9 @@ def analyse(spec, price=1.0, volume=1.0, cost=1.0):
         flags.append("last_month_loses_money")
     if capacity is not None and break_even is not None and break_even > capacity:
         flags.append("break_even_above_capacity")
-    if capacity is not None and max(units) > capacity:
+    if capacity is not None and max(units) > capacity + 1e-9:
         flags.append("plan_above_capacity")
-    if capital is not None and -lowest > capital:
+    if capital is not None and -lowest > capital + 1e-9:
         flags.append("cash_needed_above_capital")
 
     out = {
