@@ -41,16 +41,26 @@ Interpretação explícita de um pedido curto, incluindo público, gancho, rotei
 
 ## Orquestração
 
-**Brief de tarefa**:
-Arquivo escrito pelo orquestrador com objetivo, leituras, decisões do usuário, local de saída, critérios de pronto, limites e o estado da tarefa. É a única coisa que o ajudante recebe, além do papel.
-_Avoid_: Prompt longo colado na mensagem ao ajudante
+**Nível**:
+Tamanho da resposta a um pedido, de 0 (direto) a 3 (swarm). Vale sempre o menor que faz bem o trabalho.
 
-**Ajudante temporário**:
-Agente aberto para um único papel (implementador, revisor ou crítico) em uma rodada, sem histórico. Não decide, não publica e não controla versão.
-_Avoid_: Subagente permanente
+**Swarm**:
+Pares idênticos que pegam tarefas de uma fila comum, coordenam por arquivos e revisam uns aos outros.
+_Avoid_: Orquestrador distribuindo tarefa para ajudante
 
-**Rodada**:
-Uma passagem completa do implementador pelo revisor e, se aprovada, pelo crítico. Depois da primeira, são permitidas no máximo duas rodadas extras.
+**Par**:
+Agente temporário do swarm, sem histórico. Não decide, não publica e não controla versão.
+_Avoid_: Subagente permanente, implementador, revisor fixo
+
+**Pasta de execução**:
+Onde fica o estado de um trabalho: objetivo, fila, mural, status e dossiê.
+_Avoid_: Prompt longo colado na mensagem ao par
+
+**Crítico final**:
+Agente novo, fora do swarm, que julga o resultado pelo ponto de vista do usuário.
 
 **Dossiê do crítico**:
-Resumo condensado escrito pelo orquestrador para o crítico: pedido, decisões do usuário, resultado, notas do revisor e motivos das reprovações anteriores. Nunca a transcrição.
+Resumo condensado para o crítico: pedido, decisões do usuário, resultado, notas de revisão e reprovações anteriores. Nunca a transcrição.
+
+**Modo passivo**:
+A orquestração vale em toda conversa interativa sem ser invocada.

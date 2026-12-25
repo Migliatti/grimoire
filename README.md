@@ -15,7 +15,7 @@ In Claude Code, install the whole catalog as a plugin from this repository's own
 /plugin install grimoire@migliatti
 ```
 
-Then start with the front door, `/grimoire:orchestrate`. It routes your request to the right skill or runs a reviewed delegation cycle. You can also invoke the chain entrypoint directly as `/grimoire:business-direction`.
+Then start with the front door, `/grimoire:orchestrate`. It triages your request by level, routes it to the right skill and, when the work justifies it, opens a reviewed swarm. In Claude Code the plugin also applies it to every new session without being invoked. You can also invoke the chain entrypoint directly as `/grimoire:business-direction`.
 
 To install by hand instead, or to install on another host:
 
@@ -28,29 +28,39 @@ Canonical skill directories can also be inspected directly before installation. 
 
 ## Front door
 
-- [`orchestrate`](skills/orchestrate/SKILL.md) — routes a request to the narrowest skill, records only actionable routing failures, and runs the brief, implementer, reviewer, and critic cycle for non-trivial work.
+- [`orchestrate`](skills/orchestrate/SKILL.md) — triages each request into levels 0 to 3, routes it to the narrowest skill, records only actionable routing failures, and runs a peer swarm with a final critic for larger work.
 
 > Migration note (0.5.0): `orchestrate` replaces the former `route-context` skill. Invoke `orchestrate` wherever you previously invoked `route-context`.
 
 ## How orchestration works
 
-[`orchestrate`](skills/orchestrate/SKILL.md) is the front door. It classifies each request: a trivial one is answered or routed to the narrowest skill; a non-trivial one runs a delegation cycle with temporary helpers. The task brief is the state, not the chat.
+[`orchestrate`](skills/orchestrate/SKILL.md) is the front door. It states a level for each request, always the lowest that does the job. An ambiguous request is brainstormed first. From level 2 the work goes to a swarm: nobody assigns tasks, identical peers claim them from a shared queue, review each other and stop when the queue is empty. The run folder is the state, not the chat.
+
+| Level | Request | Run |
+|---|---|---|
+| 0 | trivial or covered by one skill | direct |
+| 1 | one deliverable that is costly to undo | the main agent, then a critic |
+| 2 | two deliverables, or one large input | 2 peers, then a critic |
+| 3 | three or more deliverables | 3 or 4 peers, then a critic |
 
 ```mermaid
 flowchart TD
     U[User] <--> O[orchestrate]
-    O -->|trivial| R[route to one skill<br/>or answer directly]
-    O -->|non-trivial| B[(brief.md<br/>state, rounds, dossier)]
-    B --> I[implementer]
-    I --> V[reviewer]
-    V -->|REJECTED| I
-    V -->|APPROVED| C[critic]
-    C -->|REJECTED| I
-    C -->|APPROVED| A[approved]
-    A --> O
+    O -->|level 0| R[route to one skill<br/>or answer directly]
+    O -->|level 1| D[main agent does it]
+    O -->|levels 2 and 3| Q[(run folder<br/>queue, claims, board)]
+    Q <--> P[peers claim, work<br/>and review each other]
+    P --> C[final critic]
+    D --> C
+    C -->|REJECTED, at most 2 retries| O
+    C -->|APPROVED| O
 ```
 
-Each helper is new and receives only its role and the brief path. At most two extra rounds follow the first; after that the orchestrator stops and reports what blocked the work. Helpers never publish, send, or run version-control commands.
+The queue is [`swarm.sh`](skills/orchestrate/scripts/swarm.sh) and the peer rules are [`PROTOCOL.md`](skills/orchestrate/PROTOCOL.md). Helpers never publish, send, or run version-control commands. Run the script tests with `sh tests/orchestrate/test_swarm.sh`. The script has been tested on macOS only.
+
+### Passive mode
+
+The Claude Code plugin ships a `SessionStart` hook that puts the orchestrate gate into each new session, so it applies without being invoked. Disable the plugin to turn it off. Other hosts need the line shown in their installation guide.
 
 ## Chains
 
@@ -111,6 +121,14 @@ These skills define a standalone mode or a focused contract that does not requir
 - [`project-design`](skills/project-design/SKILL.md) — turns a product idea into a decision-ready MVP design document with journeys, screens and states, rules, acceptance criteria, risks, and validation before implementation.
 - [`web-design-psychology`](skills/web-design-psychology/SKILL.md) — raises the perceived quality and credibility of a page, and verifies it against measurable gates. Its [evidence base](skills/web-design-psychology/evidence-base.md) records what each cited study actually measured and which popular statistics it refuses to repeat.
 
+### Development
+
+- [`clarify-idea`](skills/clarify-idea/SKILL.md) — settles an ambiguous request one question at a time, each with a suggested answer, before anything is built.
+- [`debug-root-cause`](skills/debug-root-cause/SKILL.md) — reproduces a failure and finds its cause before changing code.
+- [`test-first`](skills/test-first/SKILL.md) — sees a test fail before writing logic that can break, and keeps existing tests.
+
+These three are adapted from Superpowers; see the [third-party notices](THIRD-PARTY-NOTICES.md).
+
 ### Project operations
 
 - [`github-issues`](skills/github-issues/SKILL.md) — drafts and organizes actionable GitHub issues from decided work, and creates them only after a complete preview and explicit approval.
@@ -143,7 +161,9 @@ The orchestration entrypoint and final synthesis skill are documented through th
 ```text
 skills/<skill-name>/SKILL.md   Canonical skill instructions
 chains/<chain-name>.md         Chain composition and guide
-skills/orchestrate/            Front door and task brief template
+skills/orchestrate/            Front door, swarm procedure, peer protocol and scripts
+agents/                        Claude Code agents for swarm peers and the final critic
+hooks/                         Claude Code hook for passive mode
 docs/authoring.md              Authoring and contribution rules
 docs/installation/             Verified host-specific guidance
 .pi/settings.json              Pi project skill-discovery configuration

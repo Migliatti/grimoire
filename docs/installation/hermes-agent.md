@@ -77,3 +77,7 @@ Verified sources, accessed 2026-08-29:
 - NousResearch, [Work with Skills](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/guides/work-with-skills.md)
 
 These sources verify the primary directory, external directories, slash commands, GitHub taps, direct installation, and skill-management commands. They do not prove that every Grimoire skill behaves identically across hosts.
+
+## Passive mode
+
+This host gets no session hook from this repository. To apply orchestration without invoking it, add this line to your `agent instructions file`: `For every request, read and follow <path>/skills/orchestrate/SKILL.md before anything else.` This has not been behaviorally tested here.

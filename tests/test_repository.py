@@ -1,6 +1,8 @@
 from pathlib import Path
 import json
+import os
 import re
+import subprocess
 import unittest
 
 
@@ -156,31 +158,67 @@ class SkillContractTests(unittest.TestCase):
             "explicit user approval",
             "Learning record",
             "Never route back",
-            "brief-template.md",
+            "LOWEST level",
+            "Ambiguous",
+            "swarm.sh triage",
+            "swarm.md",
             "APPROVED",
             "REJECTED",
             "economy",
             "advanced",
-            "two extra rounds",
             "not independent",
-            "approved by critic",
-            ".grimoire/tasks/<slug>/brief.md",
+            "Token discipline",
         ):
             with self.subTest(required=required):
                 self.assertIn(required, text)
 
-    def test_orchestrate_constrains_status_values(self) -> None:
-        text = self.read_skill("orchestrate")
+    def test_orchestrate_swarm_procedure(self) -> None:
+        folder = ROOT / "skills" / "orchestrate"
+        text = (folder / "swarm.md").read_text(encoding="utf-8")
+        for required in (
+            ".grimoire/tasks/<slug>/",
+            "PROTOCOL.md",
+            "scripts/swarm.sh",
+            "release",
+            "2 such retries",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, text)
         for status in ("drafting", "in review", "in critique", "approved", "blocked"):
             self.assertIn(f"`{status}`", text)
-        self.assertIn("holds exactly one of the listed values and nothing else", text)
+        for relative in ("PROTOCOL.md", "scripts/swarm.sh", "scripts/usage.py"):
+            self.assertTrue((folder / relative).is_file(), relative)
+        self.assertNotIn(b"\r\n", (folder / "scripts" / "swarm.sh").read_bytes())
+        self.assertFalse((folder / "brief-template.md").exists())
+        self.assertTrue((ROOT / "tests" / "orchestrate" / "test_swarm.sh").is_file())
 
-    def test_orchestrate_brief_template(self) -> None:
-        path = ROOT / "skills" / "orchestrate" / "brief-template.md"
-        self.assertTrue(path.is_file())
-        text = path.read_text(encoding="utf-8")
-        self.assertGreaterEqual(text.count("(reviewer: do not read)"), 2)
-        self.assertIn("- [ ]", text)
+    def test_passive_gate_fits_the_session_start_limit(self) -> None:
+        hooks = json.loads((ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8"))
+        entry = hooks["hooks"]["SessionStart"][0]
+        self.assertEqual(entry["matcher"], "startup|clear|compact")
+        self.assertIn("session-start.sh", entry["hooks"][0]["command"])
+        result = subprocess.run(
+            ["sh", "hooks/session-start.sh"],
+            cwd=ROOT,
+            env={**os.environ, "CLAUDE_PLUGIN_ROOT": str(ROOT)},
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        self.assertIn("# Orchestrate", result.stdout)
+        self.assertIn(str(ROOT / "skills" / "orchestrate"), result.stdout)
+        # Claude Code caps hook output at 10,000 characters; leave room for long install paths.
+        self.assertLess(len(result.stdout), 9600)
+
+    def test_swarm_agents_pin_model_and_effort(self) -> None:
+        for name, model, effort in (
+            ("swarm-peer", "haiku", "high"),
+            ("final-critic", "opus", "low"),
+        ):
+            text = (ROOT / "agents" / f"{name}.md").read_text(encoding="utf-8")
+            for line in (f"name: {name}", f"model: {model}", f"effort: {effort}"):
+                with self.subTest(agent=name, line=line):
+                    self.assertIn(line, text)
 
     def test_route_context_was_absorbed(self) -> None:
         self.assertFalse((ROOT / "skills" / ("route" + "-context")).exists())
@@ -607,7 +645,7 @@ class PackagingManifestTests(unittest.TestCase):
             manifest = self.load(relative)
             for keyword in ("orchestration", "delegation"):
                 self.assertIn(keyword, manifest["keywords"], relative)
-            self.assertEqual(manifest["version"], "0.5.0")
+            self.assertEqual(manifest["version"], "0.6.0")
 
 
 if __name__ == "__main__":

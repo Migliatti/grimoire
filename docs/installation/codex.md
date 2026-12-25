@@ -39,6 +39,10 @@ This repository also ships a Codex plugin manifest at `.codex-plugin/plugin.json
 
 The manifest is provided so this catalog can be distributed through Codex's plugin workflow rather than copied by hand. Follow OpenAI's current plugin distribution documentation for the actual install command; this repository does not claim a verified end-to-end plugin install flow, only that the manifest describes the same canonical skills.
 
+## Passive mode
+
+This host gets no session hook from this repository. To apply orchestration without invoking it, add this line to your `AGENTS.md`: `For every request, read and follow <path>/skills/orchestrate/SKILL.md before anything else.` This has not been behaviorally tested here.
+
 ## Updating
 
 Pull or download the new catalog version, review the changes, and refresh the installed copies you selected. Codex's official documentation says skill changes are detected automatically; restart Codex if an update does not appear.

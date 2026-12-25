@@ -57,6 +57,24 @@ The plugin exposes the canonical `skills/` directory as-is, so a plugin install 
 
 Installed this way, every skill is namespaced by the plugin, so the chain entrypoint is `/grimoire:business-direction`. Anthropic's plugin workflow, including the `/plugin` interface and the `claude plugin` CLI, is documented on the official plugins page; consult it for the current install, update, and removal commands.
 
+## Passive mode and swarm agents
+
+A plugin install also loads:
+
+- `hooks/hooks.json`: a `SessionStart` hook that runs `hooks/session-start.sh` with `sh` and adds the orchestrate gate to new, cleared, and compacted sessions. Disable the plugin to turn it off.
+- `agents/swarm-peer.md` (Haiku, high effort) and `agents/final-critic.md` (Opus, low effort), listed as `grimoire:swarm-peer` and `grimoire:final-critic`.
+
+A per-call model and the agent's `model` field both take precedence over `CLAUDE_CODE_SUBAGENT_MODEL`, according to the official [subagents documentation](https://code.claude.com/docs/en/sub-agents). Peers run `sh` and write inside `.grimoire/`, so expect permission prompts unless your settings allow those. Add `.grimoire/` to the project's ignore file. Do not add an allow rule for `swarm.sh`. `--check` accepts only a closed list of comparisons and never runs stored text, but the prompt is still your chance to see what a peer is doing, and the script writes and deletes files in the run folder you pass to it.
+
+To try a local clone before publishing, add it as a marketplace by path:
+
+```shell
+/plugin marketplace add /absolute/path/to/grimoire
+/plugin install grimoire@migliatti
+```
+
+A manual skill copy gets neither the hook nor the agents. To have passive mode anyway, add this line to your `CLAUDE.md`: `For every request, read and follow the orchestrate skill before anything else.`
+
 ## Updating
 
 Pull or download the new catalog version, review the changes, and refresh the installed copies you selected. Claude Code's official documentation describes live change detection for existing local skill directories; if a top-level skills directory did not exist when the session started, restart Claude Code so it can watch it.

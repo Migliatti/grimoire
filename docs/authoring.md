@@ -55,11 +55,13 @@ A skill may appear in multiple manifests. Reuse the same canonical path rather t
 
 ## Orchestrated work
 
-`orchestrate` is the front door of the catalog: it routes each request and, for non-trivial work, opens temporary helpers. A new skill needs a routable `description` that starts with "Use when" and names the situations it covers, because routing compares requests with the available skill descriptions. Workflow skills must not open helpers on their own; delegation belongs to the orchestrator, which owns the brief, the rounds, and the verification.
+`orchestrate` is the front door of the catalog: it triages and routes each request and, for larger work, opens a swarm. A new skill needs a routable `description` that starts with "Use when" and names the situations it covers, because routing compares requests with the available skill descriptions. Workflow skills must not open helpers on their own; delegation belongs to the orchestrator, which owns the levels, the run folder, and the verification.
+
+Keep `skills/orchestrate/SKILL.md` small: the Claude Code session hook injects it whole, and hook output is capped at 10,000 characters. Long procedures go in sibling files such as `swarm.md`. Changes to `swarm.sh` must keep `sh tests/orchestrate/test_swarm.sh` passing.
 
 ## Packaging manifests
 
-Host packaging lives in hidden manifest directories at the repository root: `.claude-plugin/` for the Claude Code plugin and its marketplace entry, and `.codex-plugin/` for the Codex plugin. These files declare metadata and point at the canonical `skills/` directory; they never contain skill instructions and never fork a canonical `SKILL.md`.
+Host packaging lives in hidden manifest directories at the repository root: `.claude-plugin/` for the Claude Code plugin and its marketplace entry, and `.codex-plugin/` for the Codex plugin. These files declare metadata and point at the canonical `skills/` directory; they never contain skill instructions and never fork a canonical `SKILL.md`. The root `agents/` and `hooks/` directories are Claude Code plugin components: they pin models and load the canonical skill, without copying it.
 
 When the packaged version changes, change it in every manifest at once. The repository integrity tests assert that the plugin name, version, and skills target stay consistent across manifests and that the packaged plugin exposes every skill named by a chain.
 
