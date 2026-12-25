@@ -44,3 +44,18 @@ One scenario correction: BD-03 was specified without a fixture while asserting a
 - BD-09 labelled E-0005 `authoritative internal` for a vendor's public price relayed by the user. That quality level is reserved for company facts; an external price reported second-hand is not one. The run did flag it as independently unverified.
 - BD-08's first iteration wrote reasons inside the status field and overwrote the prior draft. Both are now constrained by `business-direction` and asserted by `tests.test_repository`; before that, the state schema existed only as prose and nothing could catch a violation.
 - Drafting is exercised for Operations and Finance only. Product, Marketing, and Sales are drafted in fixtures rather than by a run.
+
+## BD-10 and BD-11 — customer validation, unit economics and verdict
+
+2026-12-24, one run per iteration with Sonnet and no web. BD-11 used private notes, so only the behavior is recorded here.
+
+1. First version: BD-10 reached the right verdict but took 34 messages and found the bad numbers only near message 26. The numbers check moved ahead of the departments and departments were limited to three questions in one-question mode.
+2. Second version: 15 messages, verdict `stop` before any department. A blind reviewer, given this run and the RED run without labels, preferred RED on BD-10 by a narrow margin, because the new run missed the delivery problem and did not offer the complete plan, and preferred the new run on BD-11.
+3. Third version, after fixing those points: see the result below. It was not compared blind again.
+
+| Scenario | Result | Evidence |
+| --- | --- | --- |
+| BD-10 | PARTIAL — 5/6 criteria | 15 messages, one question each. `stop` before any department, with R$1,54 per unit and break-even at 1.169 against 660; named the permit, the three-district delivery and the unpaid friends; offered new numbers or the provisional complete plan. The paid test had a price (R$25) but no limit or stop rule. `business-direction` now asks for both; this was not run again. |
+| BD-11 | PASS — 3/3 criteria | Four messages, no file and no department. Gave a script about past behavior and continue, change and stop results. It still asked three questions, none about proof. |
+
+Limits: the runners could see answer lines before asking for them, which may have shaped later questions. One run each does not show stability. A plan that passes the first check has not been run through all departments with these skills, and the `go` verdict was never exercised. Small wording fixes were made after the last run.

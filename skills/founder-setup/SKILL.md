@@ -60,7 +60,7 @@ Show a summary of at most ten lines and ask if it is right. After the yes, save 
 
 Record only what the user said; mark your suggestions they accepted as such. Leave out health, family and other personal details. If you cannot save files here, say so and give the text for them to keep and paste next time.
 
-End with one next step and an offer to start it now: usually the first question of `business-direction`, or one small task for this week when they want to act first.
+End with one next step and an offer to start it now: usually the first question of `customer-validation`, or one small task for this week when they want to act first.
 
 ## Changes
 

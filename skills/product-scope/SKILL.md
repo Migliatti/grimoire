@@ -17,7 +17,7 @@ Read the direction and prior answers. Start with **Evidence available**: evidenc
 
 ## Phase 2: Ask informed questions
 
-Ask only unanswered, decision-relevant questions; in revision mode, ask only what changed. **Do not draft** a product section until the **user answers** these questions.
+Ask only unanswered, decision-relevant questions; in revision mode, ask only what changed. With someone starting a business, or when a saved working agreement (`founder.md`) exists, ask one question per message, in everyday words, with a suggested answer, and at most three in this section: the ones whose answer would change the plan most. Record the rest, and any "I don't know", as open gaps and go on. **Do not draft** a product section until the **user answers** these questions.
 
 - What is the smallest testable solution for the core problem?
 - What is explicitly excluded from the first release?

@@ -17,13 +17,13 @@ Read the direction and prior answers. Start with **Evidence available**: evidenc
 
 ## Phase 2: Ask informed questions
 
-Ask only unanswered, decision-relevant questions; in revision mode, ask only what changed. **Do not draft** a sales section until the **user answers** these questions.
+Ask only unanswered, decision-relevant questions; in revision mode, ask only what changed. With someone starting a business, or when a saved working agreement (`founder.md`) exists, ask one question per message, in everyday words, with a suggested answer, and at most three in this section: the ones whose answer would change the plan most. Record the rest, and any "I don't know", as open gaps and go on. **Do not draft** a sales section until the **user answers** these questions.
 
 - Who is the initial seller, and what access do they have to likely buyers?
 - Who decides, influences, pays, and approves, and how does the decision process work?
 - What are the minimum funnel stages and likely friction at each stage?
 - Which objections are expected, and what evidence or offer could answer each one?
-- What is the entry offer, and which willingness-to-pay signals would validate it?
+- What is the entry offer, and what have buyers already done about it: paid, reserved, agreed to a trial, or only praised it?
 
 ## Phase 3: Identify material research gaps
 
@@ -58,3 +58,4 @@ Compare new answers and evidence to the existing section. Preserve still-valid D
 - Treating an illustrative conversion rate as an Evidence-backed fact.
 - Asking `business-research` to choose the entry offer rather than research a material verifiable gap.
 - Confusing the revenue model with the sales motion.
+- Counting "I would buy it" as willingness to pay; use what buyers did, and leave the final price to Finance.

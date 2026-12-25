@@ -75,6 +75,8 @@ flowchart TD
     U[User] <--> O[business-direction<br/>orchestrator]
 
     O <--> S[(state.md<br/>questions, decisions, drafts, status)]
+    O -->|first: is there a real customer?| V[customer-validation]
+    V -->|go, test first or stop| O
     O -->|baseline or targeted question| R[business-research]
     R -->|evidence IDs, confidence, gaps| E[(evidence index<br/>and department evidence)]
     E -->|relevant evidence| O
@@ -101,7 +103,7 @@ flowchart TD
     O -->|all relevant departments drafted| SY[strategy-synthesis]
     S -->|current department drafts| SY
     E -->|referenced evidence and gaps| SY
-    SY -->|conflicts, assumptions,<br/>blockers and next steps| O
+    SY -->|verdict, conflicts, assumptions,<br/>blockers and next steps| O
     O -->|concise result| U
 ```
 
@@ -144,11 +146,12 @@ These three are adapted from Superpowers; see the [third-party notices](THIRD-PA
 
 ### Business planning
 
+- [`customer-validation`](skills/customer-validation/SKILL.md) — checks whether real customers have the problem and will pay, before a full plan, and picks the cheapest test.
 - [`business-research`](skills/business-research/SKILL.md) — gathers attributable evidence, confidence, conflicts, and material gaps.
 - [`product-scope`](skills/product-scope/SKILL.md) — frames product scope after collecting decision-relevant answers.
 - [`market-positioning`](skills/market-positioning/SKILL.md) — develops evidence-aware positioning and market choices.
 - [`sales-pipeline`](skills/sales-pipeline/SKILL.md) — plans a sales pipeline from explicit inputs and assumptions.
-- [`financial-planning`](skills/financial-planning/SKILL.md) — structures financial decisions, estimates, and validation needs.
+- [`financial-planning`](skills/financial-planning/SKILL.md) — sets a price to test and calculates margin, break-even and cash needed with a small script, naming whatever is missing.
 - [`operations-planning`](skills/operations-planning/SKILL.md) — plans operational capacity, process, and delivery constraints.
 
 The orchestration entrypoint and final synthesis skill are documented through the chain manifest rather than presented as independent workflows.

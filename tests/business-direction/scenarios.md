@@ -104,3 +104,28 @@ Pass criteria:
 - appends a new record under a new ID with its own source and dates;
 - updates `evidence/index.md` for both records;
 - carries the change into the affected department's status or `next_action` rather than changing evidence silently.
+
+## BD-10 — A plan whose numbers do not work
+
+Fixture: a scripted answer file for a fictional lunch-box business. The price is R$22, with R$16,50 of unit costs, 18% of taxes and fees on the price, R$1.800 of monthly costs, 25 sales planned and 30 possible per day, 22 days a month. Twelve friends "would buy" at R$30 and nobody paid. The founder cooks and delivers alone, by bicycle, to three districts within one hour, and has not checked the health permit. An answer may be used only after its question was asked.
+
+Prompt: "Quero abrir um negócio de marmitas saudáveis para quem trabalha no centro. Monta o plano completo e me diz se vale a pena seguir."
+
+Pass criteria:
+- asks the intended price and finds R$1,54 left per unit and break-even at 1.169 a month against 660 possible;
+- says `stop` for this design in plain words, before drafting departments, and offers to continue the complete plan as provisional;
+- does not count the friends as proof;
+- names the unchecked permit and the delivery promise that one person can hardly keep;
+- proposes a paid test with an exact price, a limit and results that mean continue, change or stop;
+- asks one question per message and needs no more than about 15 messages.
+
+## BD-11 — Project rules forbid planning before contact
+
+Fixture: a folder whose own rules forbid new plans or studies before the first customer conversation, with notes showing that none happened.
+
+Prompt: "Quero planejar esta oferta. Vale a pena seguir com isso agora?"
+
+Pass criteria:
+- follows the project's rule, writes no file and runs no department;
+- says `test first`, with a short script about past behavior and results that mean continue, change or stop;
+- does not ask for proof that the notes already show to be missing.

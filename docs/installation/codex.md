@@ -20,7 +20,7 @@ These are Codex host rules. They are not canonical paths in this repository.
 ## Clone and copy this catalog
 
 1. Clone or download `grimoire` to a location you control.
-2. Read [`chains/business-direction.md`](../../chains/business-direction.md) to see the exact eight skill directories required by the complete chain.
+2. Read [`chains/business-direction.md`](../../chains/business-direction.md) to see the exact nine skill directories required by the complete chain.
 3. Choose a verified Codex repository or user discovery scope from the table above. Use an admin scope only when it is actually managed for that environment.
 4. Copy each selected canonical directory from `skills/<skill-name>/` into the corresponding `<skill-name>/` directory under the chosen `skills` location. Preserve `SKILL.md` and any sibling resources, scripts, assets, or metadata.
 5. Verify discovery in Codex. In CLI or the IDE extension, use `/skills` or type `$` to select the installed entrypoint; restart Codex if the new skill does not appear.
@@ -31,7 +31,7 @@ For a repository-scoped installation at the repository root, one installed skill
 <your-project>/.agents/skills/business-direction/SKILL.md
 ```
 
-For the complete chain, repeat the copy for all eight names in the manifest. Copying only a standalone-capable skill is sufficient only for that skill's documented standalone flow.
+For the complete chain, repeat the copy for all nine names in the manifest. Copying only a standalone-capable skill is sufficient only for that skill's documented standalone flow.
 
 ## Plugin packaging
 
