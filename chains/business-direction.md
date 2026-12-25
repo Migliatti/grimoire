@@ -36,6 +36,10 @@ Start with [`business-direction`](../skills/business-direction/SKILL.md). The en
 - [`operations-planning`](../skills/operations-planning/SKILL.md) handles Operations decisions.
 - [`strategy-synthesis`](../skills/strategy-synthesis/SKILL.md) performs the final evidence-aware cross-department check.
 
+## Around the chain
+
+Two optional skills serve founders and share the planning root: [`founder-setup`](../skills/founder-setup/SKILL.md) agrees on how the AI will work before the plan, and [`founder-tasks`](../skills/founder-tasks/SKILL.md) turns the plan into a to-do list afterwards. Without them the chain works the same.
+
 ## Main flow
 
 ```text

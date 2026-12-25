@@ -26,13 +26,16 @@ Run departments in this order, skipping those that are not relevant: **Product â
 Derive a short, stable kebab-case `<slug>` from the direction. Use exactly one planning root:
 
 ```text
+Folder the user connected or chose for the business: <folder>/business-direction/<slug>/
 Git project: <repository-root>/docs/business-direction/<slug>/
 Windows outside Git: %LOCALAPPDATA%/grimoire/business-direction/<slug>/
 macOS outside Git: ~/Library/Application Support/grimoire/business-direction/<slug>/
 Linux outside Git: ${XDG_DATA_HOME:-~/.local/share}/grimoire/business-direction/<slug>/
 ```
 
-Within that root, maintain `state.md`, `evidence/index.md`, `evidence/baseline.md` when baseline records are material, and one `evidence/<department>.md` file for each relevant department that needs persistent evidence. Create a department evidence file only for a relevant department; do not create placeholders for irrelevant departments.
+An existing root for this business wins, wherever it is; otherwise the first line that applies. Before saving inside a Git project that has a public remote, warn that the plan would be visible to others and suggest a folder outside it.
+
+`founder.md` and `tasks.md` in the same root belong to `founder-setup` and `founder-tasks`. Within that root, maintain `state.md`, `evidence/index.md`, `evidence/baseline.md` when baseline records are material, and one `evidence/<department>.md` file for each relevant department that needs persistent evidence. Create a department evidence file only for a relevant department; do not create placeholders for irrelevant departments.
 
 ## Workflow
 
@@ -51,6 +54,8 @@ direction
 ### 1. Environment preparation
 
 Route the request before preparing anything. A request scoped to a single department, with no existing planning root for that direction, is a standalone department request: invoke that department's skill in its standalone mode, create no planning root, and do not ask whether it is a continuation. Mention the full chain as an option after answering, never as a precondition. Run the chain when the user asks for a direction or plan rather than one department's thinking, or when a planning root for the direction already exists.
+
+When `founder.md` exists, read it and follow its tone and limits. In that case also ask one department question per message, each with a suggested answer, in everyday words, and never show file names, department status or evidence IDs; this overrides asking a department's questions together. When it does not and the user is starting a business, run `founder-setup` first, unless they decline or already gave a detailed brief.
 
 For a new direction, check for a similar existing planning root; ask the user whether it is a continuation/revision or a new direction only when a similar root exists. Do not assume. For a new root, create `state.md` and `evidence/index.md` before persistent research. For a resumption or revision, locate the existing root and use its stored state rather than reconstructing prior chat history.
 
@@ -120,7 +125,7 @@ If a user requests a department revision, mark only that department `stale`, pre
 
 ### 4. Final synthesis
 
-When all relevant departments are `drafted`, call `strategy-synthesis` last with their drafted sections, explicit gaps and blockers, and referenced evidence IDs. Store the result under `## Synthesis`, mark it `drafted`, and set `next_action` to the next user decision or implementation action. Return a concise summary and the planning-root path.
+When all relevant departments are `drafted`, call `strategy-synthesis` last with their drafted sections, explicit gaps and blockers, and referenced evidence IDs. Store the result under `## Synthesis`, mark it `drafted`, and set `next_action` to the next user decision or implementation action. Return a concise summary and where it was saved, then offer to turn it into a to-do list with `founder-tasks`.
 
 ## Selective loading on resumption
 

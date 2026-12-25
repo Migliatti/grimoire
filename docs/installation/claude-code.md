@@ -57,6 +57,10 @@ The plugin exposes the canonical `skills/` directory as-is, so a plugin install 
 
 Installed this way, every skill is namespaced by the plugin, so the chain entrypoint is `/grimoire:business-direction`. Anthropic's plugin workflow, including the `/plugin` interface and the `claude plugin` CLI, is documented on the official plugins page; consult it for the current install, update, and removal commands.
 
+## Claude desktop app, for people who do not use a terminal
+
+According to Anthropic's [plugin documentation](https://claude.com/docs/plugins/overview), accessed 2026-12-24, the plugins page of the app accepts a GitHub repository through **Add > Add marketplace**: enter `Migliatti/grimoire` and install `grimoire`. Then connect a folder for the business, so the plan and the to-do list are saved there, and just say what you need: Claude picks the skill from the request. Skills, agents and hooks are [listed as loading in Cowork](https://claude.com/docs/plugins/platform-support); plain chat may skip hooks and agents. This path has not been tested end to end here.
+
 ## Passive mode and swarm agents
 
 A plugin install also loads:
