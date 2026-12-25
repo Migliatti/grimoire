@@ -15,7 +15,7 @@ Use {} only when the user confirmed there is no such cost.
 Optional:
     capacity_per_month, capital_available, monthly_hours
 
-Prints JSON. Missing or invalid inputs are named, never filled in.
+Prints JSON. Missing, unknown, repeated or invalid inputs are named, never filled in or ignored.
 """
 
 import json
@@ -25,6 +25,14 @@ import sys
 GROUPS = ("variable_per_unit", "percent_of_price", "fixed_monthly", "startup")
 REQUIRED = ("price", *GROUPS, "monthly_units")
 OPTIONAL = ("capacity_per_month", "capital_available", "monthly_hours")
+
+
+def no_repeats(pairs):
+    names = [name for name, _ in pairs]
+    repeated = sorted({name for name in names if names.count(name) > 1})
+    if repeated:
+        raise ValueError("repeated: " + ", ".join(repeated))
+    return dict(pairs)
 
 
 def number(value, name, positive=False):
@@ -41,6 +49,9 @@ def validate(spec):
     missing = [name for name in REQUIRED if spec.get(name) is None]
     if missing:
         raise ValueError("missing: " + ", ".join(missing))
+    unknown = [name for name in spec if name not in REQUIRED + OPTIONAL]
+    if unknown:
+        raise ValueError("unknown: " + ", ".join(unknown))
     number(spec["price"], "price", positive=True)
     for group in GROUPS:
         if not isinstance(spec[group], dict):
@@ -113,7 +124,8 @@ def main(argv):
         return 2
     try:
         with open(argv[1], encoding="utf-8") as handle:
-            spec = json.load(handle)
+            # parse_int=float turns an oversized integer into infinity, which number() rejects
+            spec = json.load(handle, object_pairs_hook=no_repeats, parse_int=float)
         validate(spec)
     except (OSError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
