@@ -433,7 +433,7 @@ cmd_add() {
         [ "$(printf '%s' "$2" | tr -d '\r\n')" = "$2" ] || die "--check must be one line"
         valid_check "$2" || die "--check must be max-lines:<n> (n > 0) or contains:<text>, not '$2'"
         _acheck=$2; shift 2 ;;
-      --after) [ $# -ge 2 ] || die "--after needs ids"; _aafter=$2; shift 2 ;;
+      --after) [ $# -ge 2 ] || die "--after needs ids"; _aafter=$(clean "$2"); shift 2 ;;
       --no-review) _anorev=1; shift ;;
       --*) die "unknown option: $1" ;;
       *) break ;;
@@ -442,6 +442,8 @@ cmd_add() {
   _atitle=$(clean "$*")
   check_id "$_aid"
   [ -n "$_aout" ] || die "add needs an out_path"
+  # a second line would be read as another field of the task file, such as state=approved
+  [ "$(printf '%s' "$_aout" | tr -d '\r\n')" = "$_aout" ] || die "out_path must be one line"
   case "$_aout" in
     */) die "out_path must be a file, not a directory: $_aout" ;;
     /*) ;;
