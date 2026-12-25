@@ -33,8 +33,11 @@ def usage_of(transcript: Path) -> tuple[int, float]:
 def main() -> None:
     if len(sys.argv) != 2:
         sys.exit(__doc__)
+    transcripts = sorted(Path(sys.argv[1]).glob("subagents/*.jsonl"))
+    if not transcripts:
+        sys.exit(f"no helper transcripts in {Path(sys.argv[1]) / 'subagents'}")
     total_raw, total_equiv, count = 0, 0.0, 0
-    for transcript in sorted(Path(sys.argv[1]).glob("subagents/*.jsonl")):
+    for transcript in transcripts:
         meta = transcript.with_suffix(".meta.json")
         kind = json.loads(meta.read_text(encoding="utf-8")).get("agentType", "?") if meta.is_file() else "?"
         raw, equiv = usage_of(transcript)
